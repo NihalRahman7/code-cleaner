@@ -23,6 +23,7 @@ Console.WriteLine($"Type: {(isUnity ? "Unity" : ".NET / plain C#")}");
 
 // 2. Make sure generated folders are never touched
 EnsureIgnoreFile(root);
+EnsureConfigFile(root); // Creates a .yaml file on rules on how to format
 
 // 3. Check if there's something to format
 if (!Directory.EnumerateFiles(target, "*.cs", SearchOption.AllDirectories).Any())
@@ -70,8 +71,22 @@ static void EnsureIgnoreFile(string root)
     if (File.Exists(path)) return;
     File.WriteAllLines(path, new[]
     {
-        "bin/", "obj/",                                  // .NET build output
+        "bin/", "obj/", // .NET build output
+        "Migrations/", // EF Core generated
         "Library/", "Temp/", "Logs/", "Packages/", "UserSettings/", // Unity
     });
     Console.WriteLine("Created .csharpierignore with default exclusions");
+}
+
+static void EnsureConfigFile(string root)
+{
+    var path = Path.Combine(root, ".csharpierrc.yaml");
+    if (File.Exists(path)) return; // never overwrite a project's own settings
+    File.WriteAllLines(path, new[]
+    {
+        "printWidth: 120",
+        "useTabs: false",
+        "indentSize: 4",
+    });
+    Console.WriteLine("Created .csharpierrc.yaml with default settings");
 }
